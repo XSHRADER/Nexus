@@ -14,8 +14,8 @@
       "recall@1": 0.5067,
       "recall@5": 0.7412,
       "recall@10": 0.7804,
-      "mrr": 0.6226,
-      "ndcg@10": 0.6564,
+      "mrr": 0.6227,
+      "ndcg@10": 0.6565,
       "seconds_per_question": 0.012
     },
     {
@@ -25,16 +25,16 @@
       "recall@10": 0.7458,
       "mrr": 0.5967,
       "ndcg@10": 0.6284,
-      "seconds_per_question": 0.031
+      "seconds_per_question": 0.027
     },
     {
       "config": "hybrid, RRF fusion",
       "recall@1": 0.549,
       "recall@5": 0.7503,
       "recall@10": 0.8063,
-      "mrr": 0.6633,
-      "ndcg@10": 0.691,
-      "seconds_per_question": 0.057
+      "mrr": 0.6638,
+      "ndcg@10": 0.6914,
+      "seconds_per_question": 0.051
     },
     {
       "config": "hybrid + cross-encoder",
@@ -43,7 +43,36 @@
       "recall@10": 0.8098,
       "mrr": 0.681,
       "ndcg@10": 0.7043,
-      "seconds_per_question": 0.506
+      "seconds_per_question": 0.456
+    }
+  ],
+  "gains": [
+    {
+      "from": "dense only (vector)",
+      "to": "hybrid, RRF fusion",
+      "ndcg@10 gain": 0.0349,
+      "ci95": [
+        0.0078,
+        0.0621
+      ]
+    },
+    {
+      "from": "hybrid, RRF fusion",
+      "to": "hybrid + cross-encoder",
+      "ndcg@10 gain": 0.0129,
+      "ci95": [
+        -0.0143,
+        0.04
+      ]
+    },
+    {
+      "from": "dense only (vector)",
+      "to": "hybrid + cross-encoder",
+      "ndcg@10 gain": 0.0479,
+      "ci95": [
+        0.0147,
+        0.0811
+      ]
     }
   ]
 }

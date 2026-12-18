@@ -103,7 +103,7 @@ untouched behaviour exactly:
 | Task | Override the classifier when it reads a question wrong. |
 | Use your documents | `Auto` searches your documents and uses them when they look relevant. `Always` forces it; `Never` skips it. |
 | Retrieval depth | How many passages reach the model. Passages are about 240 tokens, so 10 is roughly 2,200 tokens of context. |
-| Rerank with cross-encoder | Off is faster; on is sharper, and Auto needs it to judge relevance. |
+| Rerank with cross-encoder | Off is faster. On, the gain on SciFact is small and within noise (see *On a real-sized library*), but Auto needs it to judge relevance. |
 | Temperature | 0 for deterministic and factual; higher wanders more. |
 | Cloud models | *Off* (default) or *On*, plus whether documents and paid models may be used. |
 
@@ -564,12 +564,23 @@ indexes it in its own folder; your documents are not touched.
 |---|---|---|---|---|
 | BM25 only (keyword) | 0.628 | 0.746 | 0.597 | 0.03 s |
 | dense only (vector) | 0.656 | 0.780 | 0.623 | 0.01 s |
-| hybrid, RRF fusion | 0.691 | 0.806 | 0.663 | 0.06 s |
-| hybrid + cross-encoder | **0.704** | **0.810** | **0.681** | 0.51 s |
+| hybrid, RRF fusion | 0.691 | 0.806 | 0.664 | 0.05 s |
+| hybrid + cross-encoder | **0.704** | **0.810** | **0.681** | 0.46 s |
 
-At this size every stage earns its place: fusing keyword and vector search
-beats either alone, and the cross-encoder adds on top, which the small demo
-set below could not show. nDCG@10 is the score BEIR publishes; the BEIR paper
+Are the gains real or noise? Each comparison below is on the same 300
+questions, with a 95% paired bootstrap interval (10,000 resamples of the
+questions; `"gains"` in `eval/corpus_results.json`):
+
+| step | nDCG@10 gain | 95% interval |
+|---|---|---|
+| dense → hybrid (RRF) | +0.035 | +0.008 to +0.062 |
+| hybrid → + cross-encoder | +0.013 | −0.014 to +0.040 |
+| dense → full pipeline | +0.048 | +0.015 to +0.081 |
+
+Fusing keyword and vector search is a real gain, and so is the full pipeline
+over vector search alone. The cross-encoder's own step is not: its interval
+includes zero, so 300 questions cannot tell it apart from noise, while it
+costs about 0.4 s a question. nDCG@10 is the score BEIR publishes; the BEIR paper
 reports 0.665 for its BM25 baseline on SciFact, a little above NEXUS's simpler
 keyword search. Indexing took 251 s for 5,183 files (11,464 chunks), about
 20.7 files a second, with the embedding model on the CPU.

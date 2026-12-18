@@ -57,12 +57,6 @@ several gigabytes, so `--pull` has to be asked for explicitly.
 
 ---
 
-Everything here runs on CPU except the final generation step (which uses
-Ollama and your RTX 4060, exactly as it already does today). Do these
-phases in order — each one only takes a few minutes.
-
----
-
 ## Setting up by hand
 
 `start.bat` and `run.py` do all of this for you. To do it yourself:

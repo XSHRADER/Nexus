@@ -238,3 +238,19 @@ class CorpusScoreTests(unittest.TestCase):
         self.assertEqual(r["mrr"], 0.5)
         ideal = 1 + 1 / math.log2(3)
         self.assertAlmostEqual(r["ndcg@10"], round((1 + 1 / math.log2(4)) / ideal / 2, 4))
+        self.assertEqual(r["ndcg@10 per question"][1], 0.0)
+
+    def test_paired_bootstrap(self):
+        from nexus.evaluate_corpus import paired_bootstrap
+
+        before = [0.2, 0.5, 0.9, 0.0]
+        same = paired_bootstrap(before, before, resamples=200)
+        self.assertEqual((same["ndcg@10 gain"], same["ci95"]), (0.0, [0.0, 0.0]))
+        # Every question gains exactly 0.1, so every resample does too.
+        shifted = paired_bootstrap(before, [x + 0.1 for x in before], resamples=200)
+        self.assertEqual((shifted["ndcg@10 gain"], shifted["ci95"]), (0.1, [0.1, 0.1]))
+        mixed = paired_bootstrap([0.0] * 50, [0.0, 1.0] * 25, resamples=500)
+        low, high = mixed["ci95"]
+        self.assertTrue(low < mixed["ndcg@10 gain"] == 0.5 < high)
+        with self.assertRaises(ValueError):
+            paired_bootstrap([0.1], [0.1, 0.2])

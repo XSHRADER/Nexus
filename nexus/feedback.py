@@ -8,8 +8,8 @@ Three kinds of signal, from most to least explicit:
   * Arena battles -- two models answer the same prompt with their names
     hidden and you pick the better one (or a tie, or "both bad"). The
     strongest signal: a direct comparison on the same question.
-  * Ratings -- 👍 / 👎 on any answer, with an optional reason.
-  * Implicit signals -- asking another model to answer again (a quiet 👎
+  * Ratings -- good / bad on any answer, with an optional reason.
+  * Implicit signals -- asking another model to answer again (a quiet bad rating
     for the first one), correcting the task NEXUS guessed, or forcing your
     documents on or off. Each says what you wanted without a rating.
 
@@ -61,7 +61,7 @@ def _question_before(store: ChatStore, message: dict[str, Any]) -> str | None:
 
 def rate(message_id: int, rating: int, reason: str | None = None,
          store: ChatStore | None = None) -> dict[str, Any]:
-    """👍 (+1) or 👎 (-1) on an answer; 0 removes the rating."""
+    """Good (+1) or bad (-1) on an answer; 0 removes the rating."""
     store = _store(store)
     message = store.get_message(message_id)
     if message is None or message["role"] != "assistant":
@@ -270,7 +270,7 @@ def elo(battle_rows: list[dict[str, Any]], k: float = ELO_K) -> dict[str, float]
 
 
 def leaderboard(task: str | None = None, store: ChatStore | None = None) -> list[dict[str, Any]]:
-    """One row per model: Elo, record, and 👍/👎 approval -- for one task or all."""
+    """One row per model: Elo, record, and rating approval -- for one task or all."""
     store = _store(store)
     rows = [b for b in battles(store=store) if task in (None, b["task"])]
     ratings_ = elo(rows)

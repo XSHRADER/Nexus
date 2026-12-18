@@ -390,18 +390,18 @@ def _finish(
 def _no_model_message(decision: dict[str, Any], needs_image: bool = False) -> str:
     if needs_image:
         return (
-            "⚠️ No model that can read images is available. Pull a local vision "
+            "No model that can read images is available. Pull a local vision "
             "model (`ollama pull qwen2.5vl:7b` or `ollama pull llava:7b`), or switch "
             "cloud on with a Gemini key set."
         )
     if not decision.get("available", {}).get("ollama"):
         return (
-            "⚠️ Ollama is not reachable. Start it with `ollama serve`, then pull "
+            "Ollama is not reachable. Start it with `ollama serve`, then pull "
             f"a model with `ollama pull {config.DEFAULT_PULL_MODEL}`. "
             "PC folder actions still work without it."
         )
     return (
-        f"⚠️ None of your installed models can handle a **{decision['task']}** "
+        f"None of your installed models can handle a **{decision['task']}** "
         "request. Pull a suitable Ollama model."
     )
 
@@ -769,7 +769,7 @@ def answer(
         local_hint = ("" if decision.get("available", {}).get("ollama")
                       else " Ollama isn't reachable, so no local model could answer either: "
                            "start it with `ollama serve`.")
-        result["answer"] = ("⚠️ No model was allowed to answer this: " + "; ".join(reasons) + "."
+        result["answer"] = ("No model was allowed to answer this: " + "; ".join(reasons) + "."
                             + local_hint)
         result["model"] = result["provider"] = None
         result["info"] = "No model was allowed to answer this request."

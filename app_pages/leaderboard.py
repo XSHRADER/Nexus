@@ -38,8 +38,7 @@ if rows:
         hide_index=True,
     )
 else:
-    st.info("No votes yet. In Chat, open Answer settings, choose **Arena**, and compare a few answers.",
-            icon=":material/swords:")
+    st.info("No votes yet. In Chat, open Answer settings, choose **Arena**, and compare a few answers.")
 
 st.divider()
 st.markdown("#### Router")
@@ -83,19 +82,17 @@ if meta:
 else:
     st.caption("No router has been trained yet.")
 
-if st.button("Retrain the router now", icon=":material/model_training:", key="train_router"):
+if st.button("Retrain the router now", key="train_router"):
     from train.train_router import main as train_main
 
     try:
         with st.spinner("Training…"):
             report = train_main([])
     except Exception as exc:
-        st.error(f"Training failed: {exc}", icon=":material/error:")
+        st.error(f"Training failed: {exc}")
     else:
         get_router().reload_learned()
         if report["made_current"]:
-            st.success(f"{report['version']} measured at least as well and is now in use.",
-                       icon=":material/check_circle:")
+            st.success(f"{report['version']} measured at least as well and is now in use.")
         else:
-            st.warning(f"{report['version']} measured worse than the router in use, so it was set aside.",
-                       icon=":material/warning:")
+            st.warning(f"{report['version']} measured worse than the router in use, so it was set aside.")

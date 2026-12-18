@@ -29,12 +29,11 @@ ss = st.session_state
 
 USER_AVATAR = ":material/person:"
 NEXUS_AVATAR = ":material/hub:"
-# question -> icon shown on its suggestion chip
-SUGGESTIONS = {
-    "What does this project use to store embeddings?": ":material/description:",
-    "Compare hybrid retrieval with dense-only search": ":material/compare_arrows:",
-    "Find large files in my Downloads folder": ":material/folder_open:",
-}
+SUGGESTIONS = [
+    "What does this project use to store embeddings?",
+    "Compare hybrid retrieval with dense-only search",
+    "Find large files in my Downloads folder",
+]
 IMAGE_TYPES = ["png", "jpg", "jpeg", "webp", "gif"]
 AUDIO_TYPES = ["wav", "mp3", "m4a", "ogg", "webm", "flac"]
 
@@ -133,7 +132,7 @@ def run_turn(question: str, opts, regenerate: bool = False, images: list | None 
     history = history_for(regenerate)
     with st.chat_message("assistant", avatar=NEXUS_AVATAR):
         stop_slot = st.empty()
-        stop_slot.button("Stop", key="stop_generation", icon=":material/stop_circle:",
+        stop_slot.button("Stop", key="stop_generation",
                          help="Stop this answer. What's been written so far is kept.")
         status_slot = st.empty()
         think_slot = st.empty()
@@ -149,8 +148,7 @@ def run_turn(question: str, opts, regenerate: bool = False, images: list | None 
         def on_thinking(text: str) -> None:
             thoughts.append(text)
             status_slot.empty()
-            with think_slot.container(), st.expander("Reasoning…", expanded=True,
-                                                     icon=":material/psychology:"):
+            with think_slot.container(), st.expander("Reasoning…", expanded=True):
                 st.markdown("".join(thoughts))
 
         def on_token(tok: str) -> None:
@@ -174,7 +172,7 @@ def run_turn(question: str, opts, regenerate: bool = False, images: list | None 
             finished = True
             for slot in (stop_slot, status_slot, think_slot, placeholder):
                 slot.empty()
-            st.error(f"NEXUS could not answer: {exc}", icon=":material/error:")
+            st.error(f"NEXUS could not answer: {exc}")
             st.caption("Check that Ollama is running — the Diagnostics page shows what NEXUS can reach.")
             return
         finally:
@@ -233,7 +231,7 @@ def run_arena(question: str, opts, images: list) -> None:
 def render_battle(battle: dict) -> None:
     """Blind A/B answers and the vote; the model names appear only after voting."""
     with st.container(border=True):
-        st.markdown(":material/swords: **Arena — which answer is better?**")
+        st.markdown("**Arena: which answer is better?**")
         if battle.get("note"):
             st.caption(battle["note"])
         for col, side in zip(st.columns(2), ("a", "b")):
@@ -280,10 +278,9 @@ def delete_chat(chat_id: str) -> None:
 
 
 with st.sidebar:
-    st.button("New chat", icon=":material/add:", type="primary", width="stretch",
+    st.button("New chat", type="primary", width="stretch",
               on_click=ui.reset_chat, key="new_chat")
-    search = st.text_input("Search chats", placeholder="Search chats", key="chat_search",
-                           icon=":material/search:", label_visibility="collapsed")
+    search = st.text_input("Search chats", placeholder="Search chats", key="chat_search", label_visibility="collapsed")
     try:
         chats = store.list_chats(limit=30, search=search)
     except Exception as exc:
@@ -326,7 +323,7 @@ if ss.opt_model != "Auto" and ss.opt_model not in [*installed, *cloud_models]:
 title = next((c["title"] for c in chats if c["id"] == ss.chat_id), None) if ss.chat_id else None
 with st.container(horizontal=True, vertical_alignment="center"):
     st.markdown(f"#### {title or 'New chat'}", width="stretch")
-    with st.popover("Answer settings", icon=":material/tune:"):
+    with st.popover("Answer settings"):
         st.caption("Auto everywhere reproduces NEXUS's own choices; each answer shows what it chose.")
         st.segmented_control("Answer with", list(ui.MODES), key="opt_mode", required=True,
                              persist_state="session",
@@ -368,15 +365,15 @@ with st.container(horizontal=True, vertical_alignment="center"):
             for prov, info in cloud_status.items():
                 st.caption(f"{ui.STATUS_ICON.get(info['status'], ':gray[○]')} "
                            f"**{cloud.PROVIDERS[prov]['label']}** · {info['detail']}")
-        st.button("Reset to automatic", icon=":material/restart_alt:", on_click=reset_options,
+        st.button("Reset to automatic", on_click=reset_options,
                   disabled=not ui.overrides(), key="reset_options")
     if ss.messages:
-        st.download_button("Export", transcript_markdown(), icon=":material/download:",
+        st.download_button("Export", transcript_markdown(),
                            file_name=f"nexus-chat-{datetime.now():%Y%m%d-%H%M}.md",
                            mime="text/markdown", key="export_chat")
 
 if ui.overrides():
-    st.markdown(" ".join(f":orange-badge[{ui.badge_text(o)}]" for o in ui.overrides()))
+    st.caption("Changed settings: " + ", ".join(ui.md_escape(o) for o in ui.overrides()))
 
 options = ui.current_options()
 
@@ -386,30 +383,24 @@ options = ui.current_options()
 # ---------------------------------------------------------------------------
 
 if not ss.messages:
-    with st.container(horizontal_alignment="center"):
-        st.space("large")
-        st.markdown("## What do you want to know?", text_alignment="center")
-        where = ("Everything runs on this PC." if ui.cloud_mode() == "off"
-                 else "Cloud is on: questions go to a cloud model. Your documents and PC actions "
-                      "stay on this PC unless you allow otherwise.")
-        st.caption("NEXUS picks the model that suits each question and pulls in your documents "
-                   f"when they help. {where}", text_alignment="center")
-        chunks, _ = ui.index_summary()
-        if not installed:
-            st.warning("Ollama isn't reachable, so only folder actions work right now. "
-                       f"Start it with `ollama serve`, then `ollama pull {config.DEFAULT_PULL_MODEL}`.",
-                       icon=":material/power_off:")
-        elif not chunks:
-            st.info("No documents are indexed yet — add some so NEXUS can answer from them.",
-                    icon=":material/upload_file:")
-            st.page_link("app_pages/documents.py", label="Add documents", icon=":material/folder_open:")
-        picked = st.pills("Try asking", list(SUGGESTIONS), key="suggestion",
-                          format_func=lambda q: f"{SUGGESTIONS[q]} {q}", label_visibility="collapsed")
-        if picked:
-            ss.last_question = picked
-            persist("user", ss.last_question)
-            del ss["suggestion"]
-            st.rerun()
+    where = ("Everything runs on this PC." if ui.cloud_mode() == "off"
+             else "Cloud is on: questions go to a cloud model. Your documents and PC actions "
+                  "stay on this PC unless you allow otherwise.")
+    st.markdown("Ask about your documents, or anything else. NEXUS chooses a model for each "
+                f"question and searches your documents when they look relevant. {where}")
+    chunks, _ = ui.index_summary()
+    if not installed:
+        st.warning("Ollama isn't reachable, so only folder actions work right now. "
+                   f"Start it with `ollama serve`, then `ollama pull {config.DEFAULT_PULL_MODEL}`.")
+    elif not chunks:
+        st.info("No documents are indexed yet. Add some so NEXUS can answer from them.")
+        st.page_link("app_pages/documents.py", label="Add documents")
+    picked = st.pills("Examples", SUGGESTIONS, key="suggestion")
+    if picked:
+        ss.last_question = picked
+        persist("user", ss.last_question)
+        del ss["suggestion"]
+        st.rerun()
 
 for message in ss.messages:
     avatar = USER_AVATAR if message["role"] == "user" else NEXUS_AVATAR
@@ -442,20 +433,20 @@ if ss.battle:
 if ss.pending_action:
     pending = ss.pending_action
     with st.chat_message("assistant", avatar=NEXUS_AVATAR), st.container(border=True):
-        st.markdown(f":material/pending_actions: **Waiting for your confirmation** — "
+        st.markdown(f"**Waiting for your confirmation:** "
                     f"`{pending['op']}` in `{pending['path']}`")
         st.caption("Nothing has changed on disk yet.")
         with st.container(horizontal=True, gap="small"):
-            if st.button("Apply changes", type="primary", icon=":material/check:", key="apply_pending"):
+            if st.button("Apply changes", type="primary", key="apply_pending"):
                 try:
                     msg = apply_pending(pending)["answer"]
                 except Exception as exc:
-                    msg = f"⚠️ The action failed: {exc}"
+                    msg = f"The action failed: {exc}"
                 persist("assistant", msg)
                 ss.pending_action = None
                 st.rerun()
-            if st.button("Cancel", icon=":material/close:", key="cancel_pending"):
-                persist("assistant", "Cancelled — nothing on disk changed.")
+            if st.button("Cancel", key="cancel_pending"):
+                persist("assistant", "Cancelled. Nothing on disk changed.")
                 ss.pending_action = None
                 st.rerun()
 
@@ -465,7 +456,7 @@ answered = bool(last and last["role"] == "assistant" and last.get("meta")
 
 # Check an answer that didn't use your documents against them anyway.
 if (answered and ui.rateable(last) and not last["meta"].get("truth")
-        and st.button("Check this answer against my files", icon=":material/fact_check:",
+        and st.button("Check this answer against my files",
                       type="tertiary", key="truth_last")):
     with st.spinner("Checking each sentence against your documents…"):
         ui.run_truth(last)
@@ -478,10 +469,10 @@ if answered and last["meta"].get("task") in TaskRouter.TASKS and not last["meta"
     routed = last["meta"]["task"]
     corrected = last["meta"].get("task_corrected")
     if corrected:
-        st.caption(f":material/school: You marked this as **{corrected}**, not {routed}. "
+        st.caption(f"You marked this as **{corrected}**, not {routed}. "
                    "The router learns from it the next time it is trained (Leaderboard page).")
     elif question:
-        with st.popover("Wrong task?", icon=":material/alt_route:", type="tertiary"):
+        with st.popover("Wrong task?", type="tertiary"):
             st.caption(f"NEXUS treated this as **{routed}**. If that was wrong, say what it was; "
                        "the router trains on your corrections.")
             right = st.pills("It was really", [t for t in TaskRouter.TASKS if t != routed],
@@ -493,7 +484,7 @@ if answered and last["meta"].get("task") in TaskRouter.TASKS and not last["meta"
                     if last.get("id"):
                         store.update_meta(last["id"], {"task_corrected": right})
                 except Exception as exc:
-                    st.error(f"Could not save the correction: {exc}", icon=":material/error:")
+                    st.error(f"Could not save the correction: {exc}")
                 else:
                     st.rerun()
 
@@ -506,7 +497,7 @@ if answered:
         with st.container(horizontal=True, gap="small", vertical_alignment="center"):
             st.caption("Answer again with", width="content")
             for alt in alts:
-                if st.button(alt, key=f"regen_{alt}", icon=":material/refresh:", type="tertiary"):
+                if st.button(alt, key=f"regen_{alt}", type="tertiary"):
                     try:  # asking another model is a quiet thumbs-down for this one
                         feedback.record_signal("regenerate", question, task=last["meta"].get("task"),
                                                model=used, value=alt, message_id=last.get("id"))
@@ -524,7 +515,7 @@ def submit_voice(audio_bytes: bytes, name: str, mime: str, typed: str = "") -> N
         with st.spinner("Transcribing…"):
             heard = transcribe(audio_bytes, name, mime, options)
     except RuntimeError as exc:
-        st.error(str(exc), icon=":material/mic_off:")
+        st.error(str(exc))
         return
     text = f"{typed}\n{heard['text']}".strip() if typed else heard["text"]
     ss.pending_action = None
@@ -533,13 +524,13 @@ def submit_voice(audio_bytes: bytes, name: str, mime: str, typed: str = "") -> N
     st.rerun()
 
 
-with st.expander("Ask by voice", icon=":material/mic:"):
+with st.expander("Ask by voice"):
     recording = st.audio_input("Record a question", key=f"audio_{ss.audio_widget}")
     if recording is not None:
         ss.audio_widget += 1  # a fresh recorder next run
         submit_voice(recording.getvalue(), "recording.wav", "audio/wav")
 
-submitted = st.chat_input("Ask about your documents — or anything else",
+submitted = st.chat_input("Ask a question",
                           accept_file=True, file_type=IMAGE_TYPES + AUDIO_TYPES)
 if submitted:
     typed = (submitted.text or "").strip()

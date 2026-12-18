@@ -135,13 +135,13 @@ def _format_plan(moves: list[dict[str, str]], limit: int = 40) -> str:
 def _format_analysis(info: dict[str, Any], how: str) -> str:
     rows = [f"| {cat} | {n} |" for cat, n in info["category_counts"].items() if n]
     table = "\n".join(["| Type | Files |", "|---|---:|", *rows]) if rows else "_No files._"
-    return (f"📂 **`{info['path']}`** ({how}) — {info['total_files']} file(s), "
+    return (f"**`{info['path']}`** ({how}) — {info['total_files']} file(s), "
             f"{_size(info['total_size_mb'])} in total\n\n{table}")
 
 
 def _format_duplicates(target: Path, groups: list[dict[str, Any]]) -> str:
     wasted = sum(g["size_mb"] * (len(g["paths"]) - 1) for g in groups)
-    lines = [f"🔍 **{len(groups)} set(s) of identical files** in `{target}` — "
+    lines = [f"**{len(groups)} set(s) of identical files** in `{target}` — "
              f"{_size(wasted)} could be freed by keeping one of each:\n"]
     for g in groups[:LIST_LIMIT]:
         lines.append(f"- **{_size(g['size_mb'])}** × {len(g['paths'])}")
@@ -152,7 +152,7 @@ def _format_duplicates(target: Path, groups: list[dict[str, Any]]) -> str:
 
 
 def _format_large(target: Path, files: list[dict[str, Any]]) -> str:
-    lines = [f"📊 **Files over {LARGE_FILE_MB:.0f} MB** in `{target}`:\n",
+    lines = [f"**Files over {LARGE_FILE_MB:.0f} MB** in `{target}`:\n",
              "| Size | File |", "|---:|---|"]
     lines.extend(f"| {_size(f['size_mb'])} | `{f['path']}` |" for f in files[:LIST_LIMIT])
     if len(files) > LIST_LIMIT:
@@ -180,20 +180,20 @@ def handle(query: str, base_dir: Path) -> dict[str, Any]:
     try:
         return _handle(intent, target, how)
     except (ValueError, OSError) as exc:
-        return _read_only(intent, f"⚠️ {exc}")
+        return _read_only(intent, str(exc))
 
 
 def _handle(intent: str, target: Path, how: str) -> dict[str, Any]:
     if intent == "duplicates":
         groups = _toolkit.find_duplicates(target)
         if not groups:
-            return _read_only(intent, f"🔍 No duplicate files in `{target}`.")
+            return _read_only(intent, f"No duplicate files in `{target}`.")
         return _read_only(intent, _format_duplicates(target, groups))
 
     if intent == "large":
         large = _toolkit.find_large_files(target, min_size_mb=LARGE_FILE_MB)
         if not large:
-            return _read_only(intent, f"📊 No files over {LARGE_FILE_MB:.0f} MB in `{target}`.")
+            return _read_only(intent, f"No files over {LARGE_FILE_MB:.0f} MB in `{target}`.")
         return _read_only(intent, _format_large(target, large))
 
     if intent == "analyze":
@@ -201,7 +201,7 @@ def _handle(intent: str, target: Path, how: str) -> dict[str, Any]:
 
     if intent == "undo":
         res = _toolkit.undo_last_organize(target)
-        note = f"↩️ Restored **{res['restored']}** file(s) to their original places in `{target}`."
+        note = f"Restored **{res['restored']}** file(s) to their original places in `{target}`."
         if res["errors"]:
             note += "\n\nNot restored:\n" + "\n".join(f"- {e}" for e in res["errors"])
         return _read_only(intent, note)
@@ -209,11 +209,11 @@ def _handle(intent: str, target: Path, how: str) -> dict[str, Any]:
     if intent == "empty_dirs":
         preview = _toolkit.delete_empty_dirs(target, dry_run=True)
         if not preview["removed"]:
-            return _read_only(intent, f"🧹 No empty folders under `{target}`.")
+            return _read_only(intent, f"No empty folders under `{target}`.")
         listing = "\n".join(f"- `{p}`" for p in preview["removed"][:50])
         more = f"\n- …and {preview['removed_count'] - 50} more" if preview["removed_count"] > 50 else ""
         return {
-            "answer": f"🧹 **{preview['removed_count']} empty folder(s)** under `{target}` "
+            "answer": f"**{preview['removed_count']} empty folder(s)** under `{target}` "
                       f"would be removed:\n\n{listing}{more}\n\n_Confirm to delete them._",
             "action": intent,
             "requires_confirmation": True,
@@ -223,9 +223,9 @@ def _handle(intent: str, target: Path, how: str) -> dict[str, Any]:
     # intent == "organize"
     plan = _toolkit.organize_folder(target, dry_run=True)
     if not plan["planned_moves"]:
-        return _read_only(intent, f"🗂️ `{target}` is already sorted — nothing to move.")
+        return _read_only(intent, f"`{target}` is already sorted — nothing to move.")
     return {
-        "answer": f"🗂️ **Plan for `{target}`** ({how}) — {plan['moved_count']} file(s) "
+        "answer": f"**Plan for `{target}`** ({how}) — {plan['moved_count']} file(s) "
                   f"into category folders:\n\n{_format_plan(plan['planned_moves'])}\n\n"
                   f"_Confirm to move them. This is undoable afterwards._",
         "action": intent,
@@ -240,13 +240,13 @@ def apply(pending: dict[str, Any], base_dir: Path | None = None) -> dict[str, An
     target = Path(pending["path"]).resolve()
     if op == "organize":
         res = _toolkit.organize_folder(target, dry_run=False)
-        note = f"✅ Moved **{res['moved_count']}** file(s) in `{target}` into category folders."
+        note = f"Moved **{res['moved_count']}** file(s) in `{target}` into category folders."
         if res["error"]:
-            note += f"\n\n⚠️ {res['error']}"
+            note += f"\n\n{res['error']}"
         if res["moved_count"]:
             note += f'\n\nTo undo: `undo organize in "{target}"`'
         return _read_only(op, note)
     if op == "empty_dirs":
         res = _toolkit.delete_empty_dirs(target, dry_run=False)
-        return _read_only(op, f"🧹 Removed **{res['removed_count']}** empty folder(s) under `{target}`.")
+        return _read_only(op, f"Removed **{res['removed_count']}** empty folder(s) under `{target}`.")
     raise ValueError(f"Unknown pending operation: {op!r}")

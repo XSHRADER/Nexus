@@ -17,7 +17,6 @@ from nexus import log, ui
 
 st.set_page_config(
     page_title="NEXUS",
-    page_icon=":material/hub:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -33,13 +32,13 @@ except Exception:
 
 page = st.navigation(
     [
-        st.Page("app_pages/chat.py", title="Chat", icon=":material/forum:", default=True),
-        st.Page("app_pages/inbox.py", icon=":material/inbox:",
+        st.Page("app_pages/chat.py", title="Chat", default=True),
+        st.Page("app_pages/inbox.py",
                 title=f"Inbox & study ({unread})" if unread else "Inbox & study"),
-        st.Page("app_pages/leaderboard.py", title="Leaderboard", icon=":material/leaderboard:"),
-        st.Page("app_pages/documents.py", title="Documents", icon=":material/folder_open:"),
-        st.Page("app_pages/lab.py", title="Retrieval lab", icon=":material/science:"),
-        st.Page("app_pages/diagnostics.py", title="Diagnostics", icon=":material/monitoring:"),
+        st.Page("app_pages/leaderboard.py", title="Leaderboard"),
+        st.Page("app_pages/documents.py", title="Documents"),
+        st.Page("app_pages/lab.py", title="Retrieval lab"),
+        st.Page("app_pages/diagnostics.py", title="Diagnostics"),
     ]
 )
 page.run()

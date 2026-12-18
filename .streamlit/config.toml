@@ -16,49 +16,45 @@ toolbarMode = "minimal"
 showErrorDetails = "type"
 
 [theme]
-base = "dark"
-
-# Surfaces, darkest to lightest: page < sidebar < cards/inputs < borders.
-backgroundColor = "#0e1016"
-secondaryBackgroundColor = "#171a23"
-textColor = "#e4e7ef"
-borderColor = "#2a2f3d"
+base = "light"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f4f2"
+textColor = "#1d1d1d"
+borderColor = "#d2d2ce"
 showWidgetBorder = true
 showSidebarBorder = true
 
-# Indigo accent. White button text on #5b5bd6 is ~5:1 (WCAG AA).
-primaryColor = "#5b5bd6"
-linkColor = "#9aa5ff"
-linkUnderline = false
+primaryColor = "#2f5d3a"
+linkColor = "#2f5d3a"
 
-codeBackgroundColor = "#12151d"
-codeTextColor = "#c9d1e3"
+codeBackgroundColor = "#f4f4f2"
+codeTextColor = "#1d1d1d"
 
 # System fonts only: NEXUS works offline, so no web-font downloads.
-font = "sans-serif"
-codeFont = "monospace"
+font = "'Segoe UI', system-ui, sans-serif"
+codeFont = "Consolas, Menlo, monospace"
 baseFontSize = 15
-headingFontWeights = [650, 600, 600, 600, 600, 600]
-headingFontSizes = ["30px", "23px", "19px", "16px", "14px", "13px"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["26px", "21px", "18px", "18px", "15px", "14px"]
 
-baseRadius = "10px"
-buttonRadius = "8px"
+baseRadius = "3px"
+buttonRadius = "3px"
 
-# Status colours: badges, callouts, coloured markdown.
-blueColor = "#6c8cff"
-greenColor = "#3fb27f"
-orangeColor = "#e0a03d"
-redColor = "#e5636b"
-violetColor = "#a78bfa"
-grayColor = "#8a93a6"
-yellowColor = "#d9c35c"
+# Status colours, dark enough to read as text on white.
+blueColor = "#2a5a8c"
+greenColor = "#2f6b3a"
+orangeColor = "#94560a"
+redColor = "#b3261e"
+violetColor = "#6b4c9a"
+grayColor = "#666666"
+yellowColor = "#7d6608"
 
-dataframeBorderColor = "#262b38"
-dataframeHeaderBackgroundColor = "#1b1f2a"
+dataframeBorderColor = "#d2d2ce"
+dataframeHeaderBackgroundColor = "#f4f4f2"
 
-chartCategoricalColors = ["#6c8cff", "#3fb27f", "#e0a03d", "#a78bfa", "#e5636b", "#4fc3d9", "#8a93a6"]
+chartCategoricalColors = ["#2f5d3a", "#2a5a8c", "#94560a", "#6b4c9a", "#b3261e", "#666666"]
 
 [theme.sidebar]
-backgroundColor = "#12141b"
-secondaryBackgroundColor = "#1a1d27"
-borderColor = "#252a37"
+backgroundColor = "#f4f4f2"
+secondaryBackgroundColor = "#ffffff"
+borderColor = "#d2d2ce"

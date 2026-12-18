@@ -459,7 +459,7 @@ class Brain:
         up = sum(r["n"] for r in ratings if r["rating"] > 0)
         down = sum(r["n"] for r in ratings if r["rating"] < 0)
         if up or down or battles:
-            lines.append(f"- Feedback: {up} 👍, {down} 👎, {battles} Arena vote(s)")
+            lines.append(f"- Feedback: {up} good, {down} bad, {battles} Arena vote(s)")
         stats = self.study_stats(now)
         lines += ["", "### Study",
                   f"- {stats['total']} flashcard(s), {stats['verified']} verified against their "

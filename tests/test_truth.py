@@ -63,6 +63,16 @@ class SplitClaimsTests(unittest.TestCase):
         self.assertEqual([c.text for c in tc.split_claims(answer)],
                          ["NEXUS uses BM25 for keyword search."])
 
+    def test_citations_are_not_part_of_the_claim(self):
+        answer = ("According to [1] my_notes.md, the index lives in vector_store. "
+                  "It uses **Chroma** for storage [1, 2].")
+        claims = tc.split_claims(answer)
+        self.assertEqual([c.text for c in claims],
+                         ["the index lives in vector_store.", "It uses Chroma for storage."])
+        # The highlighted span is still the whole sentence as written.
+        self.assertTrue(answer[claims[0].start:].startswith("According to [1]"))
+        self.assertTrue(answer[:claims[1].end].endswith("[1, 2]."))
+
     def test_decimals_and_abbreviations_do_not_split(self):
         claims = tc.split_claims("Python 3.13 is required, e.g. for the new typing features.")
         self.assertEqual(len(claims), 1)

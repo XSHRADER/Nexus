@@ -179,16 +179,15 @@ def render_status() -> None:
     avail = availability()
     chunks, files = index_summary()
     installed, loaded = avail.get("ollama", []), avail.get("loaded", [])
-    with st.container(border=True, gap="small"):
+    with st.container(gap="small"):
         if installed:
-            st.markdown(f":green-badge[:material/check_circle: Ollama · {len(installed)} models]")
+            st.caption(f"Ollama: {len(installed)} models")
         else:
-            st.markdown(":red-badge[:material/error: Ollama offline]")
-            st.caption("Start it with `ollama serve`.")
+            st.caption(":red[Ollama is offline.] Start it with `ollama serve`.")
         if chunks:
-            st.markdown(f":blue-badge[:material/description: {len(files)} files · {chunks} chunks]")
+            st.caption(f"Index: {len(files)} files, {chunks} passages")
         else:
-            st.markdown(":orange-badge[:material/warning: No documents indexed]")
+            st.caption("No documents indexed")
         if loaded:
             st.caption("In memory: " + ", ".join(loaded))
 
@@ -211,11 +210,6 @@ def excerpt(text: str, limit: int) -> str:
     a heading)."""
     flat = " ".join(text.split())
     return md_escape(flat[:limit]) + ("…" if len(flat) > limit else "")
-
-
-def badge_text(text: str) -> str:
-    """Badge labels end at `]`; keep model tags like `qwen2.5:7b` intact."""
-    return str(text).replace("[", "(").replace("]", ")")
 
 
 def fmt_score(score: Any) -> str:
@@ -255,38 +249,37 @@ def ago(ts: float) -> str:
 
 
 def render_badges(meta: dict) -> None:
+    """One line under an answer: who wrote it, where, from what, how long."""
     if meta.get("stopped"):
-        st.markdown(":orange-badge[:material/stop_circle: stopped]")
+        st.caption("Stopped")
         return
-    bits = []
+    bits = [f"**{md_escape(meta.get('model') or '?')}**", meta.get("task") or "?"]
     # Where the answer was written. Older saved answers predate cloud and
     # carry no flag; they were all local.
     if meta.get("local") is False:
         label = cloud.PROVIDERS.get(meta.get("provider"), {}).get("label", meta.get("provider"))
-        where = f"cloud · {badge_text(label)}" if label and label != "council" else "cloud involved"
-        bits.append(f":violet-badge[:material/cloud: {where}]")
+        bits.append(f":violet[cloud ({md_escape(label)})]" if label and label != "council"
+                    else ":violet[cloud involved]")
     elif "local" in meta:
-        bits.append(":green-badge[:material/computer: this PC]")
-    bits += [f":blue-badge[:material/smart_toy: {badge_text(meta.get('model') or '?')}]",
-             f":violet-badge[{badge_text(meta.get('task') or '?')}]"]
+        bits.append("on this PC")
     if meta.get("forced_model"):
-        bits.append(":orange-badge[:material/push_pin: pinned]")
+        bits.append("pinned")
     if meta.get("sources"):
-        bits.append(f":green-badge[:material/description: {len(meta['sources'])} sources]")
+        n = len(meta["sources"])
+        bits.append(f"{n} source{'s' if n != 1 else ''}")
     if meta.get("history_used"):
         n = meta["history_used"]
-        bits.append(f":gray-badge[:material/history: remembers {n} earlier "
-                    f"message{'s' if n != 1 else ''}]")
+        bits.append(f"used {n} earlier message{'s' if n != 1 else ''}")
     if meta.get("truncated"):
-        bits.append(":red-badge[:material/content_cut: prompt cut]")
+        bits.append(":red[prompt cut to fit]")
     if meta.get("elapsed"):
-        bits.append(f":gray-badge[:material/schedule: {meta['elapsed']:.1f}s]")
-    st.markdown(" ".join(bits))
+        bits.append(f"{meta['elapsed']:.1f} s")
+    st.caption(", ".join(bits))
 
 
 def render_reasoning(meta: dict) -> None:
     if meta.get("thinking"):
-        with st.expander("Reasoning", icon=":material/psychology:"):
+        with st.expander("Reasoning"):
             st.markdown(meta["thinking"])
 
 
@@ -294,7 +287,7 @@ def render_details(meta: dict) -> None:
     """Why this model answered, what it cost, and what was skipped."""
     if meta.get("stopped"):
         return
-    with st.expander("How this was answered", icon=":material/insights:"):
+    with st.expander("How this was answered"):
         m = meta.get("metrics") or {}
         rag = meta.get("rag_reason") or ("not used" if not meta.get("sources") else "used")
         st.markdown(
@@ -307,7 +300,7 @@ def render_details(meta: dict) -> None:
         cols[2].metric("Prompt", f"{m['prompt_tokens']} tok" if m.get("prompt_tokens") else "—")
         cols[3].metric("Model load", f"{secs(m.get('load_ms'))} s" if m.get("load_ms") else "—")
         if meta.get("auto_task") and meta.get("auto_task") != meta.get("task"):
-            st.caption(f":material/info: You overrode the classifier, which read this as "
+            st.caption(f"You overrode the classifier, which read this as "
                        f"`{meta['auto_task']}`.")
         chain = meta.get("chain") or []
         if chain:
@@ -322,14 +315,14 @@ def render_details(meta: dict) -> None:
             )
         for a in (meta.get("attempts") or []):
             if a.get("error"):
-                st.caption(f":material/skip_next: Skipped **{a['model']}**: {a['error'][:160]}")
+                st.caption(f"Skipped **{a['model']}**: {a['error'][:160]}")
 
 
 def render_sources(meta: dict) -> None:
     sources = meta.get("sources") or []
     if not sources:
         return
-    with st.expander(f"Sources ({len(sources)})", icon=":material/menu_book:"):
+    with st.expander(f"Sources ({len(sources)})"):
         for i, s in enumerate(sources, 1):
             st.markdown(
                 f"**[{i}]** `{s.get('source', '?')}` "
@@ -359,18 +352,17 @@ def render_truth(meta: dict, content: str) -> None:
     if not report:
         return
     if report.get("status") != "ok":
-        st.caption(f":material/fact_check: Truth check: {report.get('status', '').replace('_', ' ')}")
+        st.caption(f"Truth check: {report.get('status', '').replace('_', ' ')}")
         return
     counts = report["counts"]
     how = report["method"] + (" (approximate)" if report.get("approximate") else "")
-    st.markdown(
-        f":blue-badge[:material/fact_check: trust {round((report['trust'] or 0) * 100)}%] "
-        f":green-badge[{counts['supported']} supported] "
-        f":orange-badge[{counts['not_found']} not in your files] "
-        f":red-badge[{counts['contradicted']} contradicted]"
+    st.caption(
+        f"Truth check: **{round((report['trust'] or 0) * 100)}%** backed by your files. "
+        f":green[{counts['supported']} supported], "
+        f":orange[{counts['not_found']} not in your files], "
+        f":red[{counts['contradicted']} contradicted]"
     )
-    with st.expander(f"Truth check — by {how}, against {report['evidence']}",
-                     icon=":material/fact_check:"):
+    with st.expander(f"Truth check by {how}, against {report['evidence']}"):
         st.markdown(highlighted(content, report["claims"]))
         st.divider()
         for claim in report["claims"]:
@@ -436,10 +428,9 @@ def render_council(meta: dict) -> None:
     used = [m for m in c["members"] if m["model"] in c["used"]]
 
     def where(member: dict) -> str:
-        icon = ":material/cloud:" if member.get("local") is False else ":material/computer:"
-        return f"{icon} {member['model']}"
+        return member["model"] + (" (cloud)" if member.get("local") is False else "")
 
-    head = f":material/groups: Council of {len(c['used'])}"
+    head = f"Council of {len(c['used'])}"
     if c.get("auto"):
         head += " (convened automatically: hard question)"
     head += f" · judge {c['judge']}" if c.get("judged") else " · no judge"
@@ -457,7 +448,7 @@ def render_council(meta: dict) -> None:
                 name = where(used[k - 1]) if 0 < k <= len(used) else f"Answer {k}"
                 lines.append(f"    - *{name}:* {v}")
         st.markdown("\n".join(lines))
-    with st.expander(f"The {len(c['members'])} individual answers", icon=":material/forum:"):
+    with st.expander(f"The {len(c['members'])} individual answers"):
         for m in c["members"]:
             st.markdown(f"**{where(m)}**" + (f" — failed: {m['error']}" if m.get("error") else ""))
             st.markdown(m.get("answer") or "")
@@ -471,9 +462,9 @@ def render_message(message: dict) -> None:
         for image in message.get("image_bytes") or []:
             st.image(image, width=240)
         if meta and meta.get("voice"):
-            st.caption(":material/mic: from a voice recording")
+            st.caption("from a voice recording")
         if meta and meta.get("images") and not message.get("image_bytes"):
-            st.caption(f":material/image: {meta['images']} image(s) attached")
+            st.caption(f"{meta['images']} image(s) attached")
         return
     if meta:
         render_reasoning(meta)
@@ -482,7 +473,7 @@ def render_message(message: dict) -> None:
         if meta.get("model"):
             render_badges(meta)
         if meta.get("info"):
-            st.caption(f":material/info: {meta['info']}")
+            st.caption(f"{meta['info']}")
         render_council(meta)
         if meta.get("model") and not meta.get("council"):
             render_details(meta)

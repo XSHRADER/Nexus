@@ -55,10 +55,10 @@ with st.form("add_documents", clear_on_submit=True, border=True):
         "Files to add", type=sorted(ext.lstrip(".") for ext in ingest.SUPPORTED),
         accept_multiple_files=True, label_visibility="collapsed",
     )
-    submitted = st.form_submit_button("Add and index", icon=":material/upload:", type="primary")
+    submitted = st.form_submit_button("Add and index", type="primary")
 if submitted:
     if not uploads:
-        st.toast("Choose at least one file first.", icon=":material/info:")
+        st.toast("Choose at least one file first.")
     else:
         config.DOCS_DIR.mkdir(parents=True, exist_ok=True)
         replaced = []
@@ -67,14 +67,13 @@ if submitted:
             if target.exists():
                 replaced.append(target.name)
             target.write_bytes(f.getbuffer())
-        st.toast(f"Saved {len(uploads)} file(s)" + (f", replacing {', '.join(replaced)}" if replaced else ""),
-                 icon=":material/check:")
+        st.toast(f"Saved {len(uploads)} file(s)" + (f", replacing {', '.join(replaced)}" if replaced else ""))
         run_ingest()
 
 with st.container(horizontal=True, gap="small"):
-    index_now = st.button("Index changes", icon=":material/sync:", key="index_changes",
+    index_now = st.button("Index changes", key="index_changes",
                           help="Pick up files added, edited or deleted in the folder directly.")
-    rebuild_now = st.button("Rebuild from scratch", icon=":material/restart_alt:", key="rebuild_index",
+    rebuild_now = st.button("Rebuild from scratch", key="rebuild_index",
                             help="Re-read and re-embed every file. Only needed if the index looks wrong.")
 if index_now or rebuild_now:
     run_ingest(rebuild=rebuild_now)
@@ -116,8 +115,8 @@ if rows:
         },
     )
 else:
-    st.info("No documents yet. Add .txt, .md, .pdf or .docx files above.", icon=":material/upload_file:")
+    st.info("No documents yet. Add .txt, .md, .pdf or .docx files above.")
 if failed:
-    with st.expander(f"{len(failed)} file(s) could not be read", icon=":material/error:"):
+    with st.expander(f"{len(failed)} file(s) could not be read"):
         for rel, err in failed.items():
             st.markdown(f"- `{rel}` — {err}")

@@ -7,17 +7,18 @@
     <style>
       /* Same palette as the Streamlit theme in .streamlit/config.toml. */
       :root {
-        --bg: #0e1016;
-        --panel: #171a23;
-        --panel-2: #1b1f2a;
-        --line: #2a2f3d;
-        --text: #e4e7ef;
-        --muted: #8a93a6;
-        --accent: #9aa5ff;
-        --accent-2: #5b5bd6;
-        --success: #3fb27f;
+        --bg: #ffffff;
+        --panel: #f4f4f2;
+        --panel-2: #ffffff;
+        --line: #d2d2ce;
+        --text: #1d1d1d;
+        --muted: #666666;
+        --accent: #2f5d3a;
+        --accent-2: #2f5d3a;
+        --success: #2f6b3a;
       }
       * { box-sizing: border-box; }
+      button, input, select, textarea { font-family: inherit; }
       body {
         margin: 0;
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -37,7 +38,7 @@
       .sidebar {
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 18px;
+        border-radius: 3px;
         padding: 14px;
         max-height: calc(54vh + 92px);
         overflow-y: auto;
@@ -60,7 +61,7 @@
         padding: 9px 10px;
         margin-bottom: 4px;
         border: 1px solid transparent;
-        border-radius: 10px;
+        border-radius: 3px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -82,9 +83,9 @@
       .brand { font-size: 2rem; font-weight: 700; }
       .brand span { color: var(--accent); }
       .chat-shell {
-        background: rgba(18, 26, 46, 0.9);
+        background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 18px;
+        border-radius: 3px;
         overflow: hidden;
       }
       .messages {
@@ -92,18 +93,18 @@
         max-height: 54vh;
         overflow-y: auto;
         padding: 18px;
-        background: rgba(10, 13, 23, 0.78);
+        background: var(--bg);
       }
       .msg {
         margin-bottom: 16px;
         padding: 14px 16px;
-        border-radius: 14px;
+        border-radius: 3px;
         line-height: 1.55;
         max-width: 80%;
       }
       .msg.user {
         margin-left: auto;
-        background: linear-gradient(135deg, var(--accent-2), #4f46e5);
+        background: #e8eee9;
       }
       .msg.assistant {
         background: var(--panel-2);
@@ -114,25 +115,25 @@
         gap: 12px;
         padding: 18px;
         border-top: 1px solid var(--line);
-        background: rgba(18, 26, 46, 0.95);
+        background: var(--panel);
       }
       textarea {
         flex: 1;
         resize: none;
         min-height: 52px;
         max-height: 150px;
-        border-radius: 12px;
+        border-radius: 3px;
         border: 1px solid var(--line);
-        background: #0f172a;
+        background: #ffffff;
         color: var(--text);
         padding: 14px 16px;
         font: inherit;
       }
       button {
         border: none;
-        border-radius: 12px;
-        background: linear-gradient(135deg, var(--accent), var(--accent-2));
-        color: #08111d;
+        border-radius: 3px;
+        background: var(--accent);
+        color: #ffffff;
         font-weight: 700;
         padding: 0 20px;
         cursor: pointer;
@@ -146,13 +147,13 @@
         font-size: 0.85rem;
       }
       .badge {
-        background: rgba(103, 232, 249, 0.12);
-        border: 1px solid rgba(103, 232, 249, 0.25);
-        border-radius: 999px;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 3px;
         padding: 4px 10px;
       }
       .error {
-        color: #fca5a5;
+        color: #b3261e;
       }
       .cloud-bar {
         display: flex;
@@ -161,16 +162,16 @@
         gap: 14px;
         margin-bottom: 16px;
         padding: 10px 14px;
-        background: rgba(18, 26, 46, 0.9);
+        background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 14px;
+        border-radius: 3px;
         color: var(--muted);
         font-size: .88rem;
       }
       .cloud-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
       .cloud-bar select {
-        background: #0f172a; color: var(--text); border: 1px solid var(--line);
-        border-radius: 8px; padding: 5px 8px; font: inherit;
+        background: #ffffff; color: var(--text); border: 1px solid var(--line);
+        border-radius: 3px; padding: 5px 8px; font: inherit;
       }
       .cloud-bar strong { color: var(--text); }
       .providers { margin-top: 18px; }
@@ -183,54 +184,54 @@
       .dot.no_key { background: #475569; }
       .dot.cooling_down, .dot.limit_reached { background: #f59e0b; }
       .dot.invalid_key { background: #ef4444; }
-      .badge.cloud { background: rgba(167, 139, 250, 0.18); border-color: rgba(167, 139, 250, 0.45); color: #e9d5ff; }
-      .badge.local { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: #bbf7d0; }
+      .badge.cloud { background: transparent; border-color: #6b4c9a; color: #6b4c9a; }
+      .badge.local { background: transparent; border-color: var(--line); color: var(--muted); }
       .attach-btn {
         background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
         font-size: 1.15rem; padding: 0 14px;
       }
       .attach-chip {
         display: none; align-items: center; gap: 8px; margin: 0 18px 10px;
-        padding: 6px 10px; border-radius: 10px; background: var(--panel-2);
+        padding: 6px 10px; border-radius: 3px; background: var(--panel-2);
         border: 1px solid var(--line); font-size: .85rem; width: fit-content;
       }
       .attach-chip button { background: none; color: var(--muted); padding: 0 4px; font-size: 1rem; }
-      .msg img.thumb { max-width: 220px; max-height: 160px; border-radius: 10px; margin-top: 8px; display: block; }
+      .msg img.thumb { max-width: 220px; max-height: 160px; border-radius: 3px; margin-top: 8px; display: block; }
       .note { font-size: .8rem; color: var(--muted); margin-top: 6px; }
-      .msg.user .note { color: rgba(255, 255, 255, 0.78); }
+      .msg.user .note { color: var(--muted); }
       .claim { border-radius: 4px; padding: 1px 2px; cursor: pointer; }
       .claim.supported { background: rgba(52, 211, 153, 0.16); border-bottom: 2px solid #34d399; }
       .claim.not_found { background: rgba(245, 158, 11, 0.14); border-bottom: 2px dashed #f59e0b; }
       .claim.contradicted { background: rgba(239, 68, 68, 0.18); border-bottom: 2px solid #ef4444; }
       .truth-bar {
         display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-        margin-top: 12px; padding: 8px 10px; border-radius: 10px;
-        background: rgba(10, 13, 23, 0.55); border: 1px solid var(--line); font-size: .82rem;
+        margin-top: 12px; padding: 8px 10px; border-radius: 3px;
+        background: var(--panel); border: 1px solid var(--line); font-size: .82rem;
       }
       .trust { font-weight: 700; color: var(--text); }
       .truth-bar .muted { color: var(--muted); }
       .evidence {
         margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent);
-        background: rgba(103, 232, 249, 0.06); border-radius: 0 8px 8px 0; font-size: .82rem;
+        background: var(--panel); border-radius: 0; font-size: .82rem;
         color: var(--muted);
       }
       .evidence b { color: var(--text); }
       .rate { display: inline-flex; gap: 6px; align-items: center; margin-top: 10px; margin-right: 10px; }
       .rate button, .reasons button {
         background: var(--panel); color: var(--text); border: 1px solid var(--line);
-        border-radius: 999px; padding: 4px 10px; font-size: .85rem; font-weight: 500;
+        border-radius: 3px; padding: 4px 10px; font-size: .85rem; font-weight: 500;
       }
-      .rate button.on { border-color: var(--accent); background: rgba(103, 232, 249, 0.16); }
+      .rate button.on { border-color: var(--accent); background: #e8eee9; }
       .reasons { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
       .reasons button { font-size: .78rem; padding: 3px 9px; }
       .reasons button.on { border-color: #ef4444; background: rgba(239, 68, 68, 0.16); }
       .battle {
-        margin-bottom: 16px; padding: 14px; border-radius: 14px;
-        border: 1px solid var(--accent-2); background: rgba(167, 139, 250, 0.06);
+        margin-bottom: 16px; padding: 14px; border-radius: 3px;
+        border: 1px solid var(--accent-2); background: var(--panel);
       }
-      .battle-title { font-weight: 700; margin-bottom: 10px; color: #e9d5ff; }
+      .battle-title { font-weight: 700; margin-bottom: 10px; color: #6b4c9a; }
       .battle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .side { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; line-height: 1.5; }
+      .side { background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 12px; line-height: 1.5; }
       .side.won { border-color: var(--success); box-shadow: 0 0 0 1px var(--success) inset; }
       .side-head { font-weight: 700; margin-bottom: 8px; color: var(--muted); }
       .side.won .side-head { color: var(--success); }
@@ -240,13 +241,13 @@
       @media (max-width: 760px) { .battle-grid { grid-template-columns: 1fr; } }
       .lb-btn { width: 100%; margin-top: 10px; padding: 9px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
       .overlay {
-        position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); display: none;
+        position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); display: none;
         align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 10;
       }
       .overlay.open { display: flex; }
       .panel {
         width: min(860px, 100%); max-height: 80vh; overflow: auto; background: var(--panel);
-        border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+        border: 1px solid var(--line); border-radius: 3px; padding: 18px 20px;
       }
       .panel h2 { margin: 0 0 4px; font-size: 1.25rem; }
       .panel table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9rem; }
@@ -254,9 +255,9 @@
       .panel th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
       .panel .num { text-align: right; font-variant-numeric: tabular-nums; }
       .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-      .panel select { background: #0f172a; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; font: inherit; }
+      .panel select { background: #ffffff; color: var(--text); border: 1px solid var(--line); border-radius: 3px; padding: 5px 8px; font: inherit; }
       .close-btn { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); padding: 6px 12px; }
-      .council { margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(10, 13, 23, 0.5); }
+      .council { margin-top: 12px; padding: 12px; border-radius: 3px; border: 1px solid var(--line); background: var(--panel); }
       .council h4 { margin: 10px 0 6px; font-size: .85rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
       .council ul { margin: 0; padding-left: 20px; }
       .council li { margin-bottom: 4px; }
@@ -264,11 +265,11 @@
       .council .pos b { color: var(--text); }
       .council details { margin-top: 10px; }
       .council summary { cursor: pointer; color: var(--accent); font-size: .88rem; }
-      .council .member { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent-2); background: var(--panel-2); border-radius: 0 8px 8px 0; font-size: .88rem; }
+      .council .member { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent-2); background: var(--panel-2); border-radius: 0; font-size: .88rem; }
       .meter { display: inline-block; width: 80px; height: 8px; border-radius: 4px; background: var(--panel-2); vertical-align: middle; margin-left: 6px; overflow: hidden; }
-      .meter span { display: block; height: 100%; background: linear-gradient(90deg, #f59e0b, var(--success)); }
-      .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px;
-               background: var(--accent); color: #08111d; font-size: .75rem; font-weight: 700; }
+      .meter span { display: block; height: 100%; background: var(--accent); }
+      .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 3px;
+               background: var(--accent); color: #ffffff; font-size: .75rem; font-weight: 700; }
       .count.zero { background: var(--panel); color: var(--muted); }
       .inbox-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
       .inbox-item.unread .inbox-title::before { content: "●"; color: var(--accent); margin-right: 6px; }
@@ -279,7 +280,7 @@
       .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
       .panel-actions button { padding: 7px 12px; font-size: .85rem; }
       .panel-actions button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); }
-      .card { margin-top: 14px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-2); }
+      .card { margin-top: 14px; padding: 18px; border-radius: 3px; border: 1px solid var(--line); background: var(--panel-2); }
       .card .q { font-size: 1.15rem; font-weight: 700; margin: 8px 0 14px; }
       .card .a { font-size: 1rem; line-height: 1.55; }
       .card .ev { margin-top: 10px; }
@@ -292,21 +293,21 @@
   <body>
     <div class="layout">
       <div class="topbar">
-        <div class="brand">NEXUS <span>AI</span></div>
-        <div class="badge" id="statusBadge">Auto-selects the best AI</div>
+        <div class="brand">NEXUS</div>
+        <div class="badge" id="statusBadge">Connecting</div>
       </div>
 
       <div class="cloud-bar">
         <label>Cloud
           <select id="cloudMode">
-            <option value="off">Off — this PC only</option>
-            <option value="on">On — use a cloud model</option>
+            <option value="off">Off (this PC only)</option>
+            <option value="on">On (use a cloud model)</option>
           </select>
         </label>
         <label><input type="checkbox" id="allowDocs" /> Send documents to cloud</label>
         <label><input type="checkbox" id="allowPaid" /> Allow paid models</label>
-        <label title="Two models answer blind; you pick the better one."><input type="checkbox" id="arenaMode" /> ⚔️ Arena</label>
-        <label title="Several models answer, a judge compares them and merges one answer."><input type="checkbox" id="councilMode" /> 🏛️ Council</label>
+        <label title="Two models answer blind; you pick the better one."><input type="checkbox" id="arenaMode" /> Arena</label>
+        <label title="Several models answer, a judge compares them and merges one answer."><input type="checkbox" id="councilMode" /> Council</label>
         <span id="cloudSummary"></span>
       </div>
 
@@ -319,9 +320,9 @@
             <h3>Cloud providers</h3>
             <div id="providerList"></div>
           </div>
-          <button class="lb-btn" id="leaderboardBtn">🏆 Leaderboard &amp; router</button>
-          <button class="lb-btn" id="inboxBtn">📥 Inbox<span class="count zero" id="inboxCount">0</span></button>
-          <button class="lb-btn" id="studyBtn">🎓 Study<span class="count zero" id="studyCount">0</span></button>
+          <button class="lb-btn" id="leaderboardBtn">Leaderboard &amp; router</button>
+          <button class="lb-btn" id="inboxBtn">Inbox<span class="count zero" id="inboxCount">0</span></button>
+          <button class="lb-btn" id="studyBtn">Study<span class="count zero" id="studyCount">0</span></button>
         </aside>
 
         <div class="chat-shell">
@@ -331,7 +332,7 @@
             <button id="attachClear" title="Remove attachment">✕</button>
           </div>
           <div class="composer">
-            <button class="attach-btn" id="attachBtn" title="Attach an image or a voice recording">📎</button>
+            <button class="attach-btn" id="attachBtn" title="Attach an image or a voice recording">Attach</button>
             <input type="file" id="fileInput" accept="image/*,audio/*" hidden />
             <textarea id="question" placeholder="Ask anything, or attach an image or a voice recording..."></textarea>
             <button id="sendBtn">Send</button>
@@ -344,7 +345,7 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>🏆 Your model leaderboard</h2>
+            <h2>Your model leaderboard</h2>
             <div class="note" id="lbSummary"></div>
           </div>
           <div>
@@ -359,7 +360,7 @@
         <div id="lbTable"></div>
         <div class="panel-head" style="margin-top: 22px;">
           <div>
-            <h2>🧠 Router</h2>
+            <h2>Router</h2>
             <div class="note" id="routerSummary"></div>
           </div>
           <button id="retrainBtn">Retrain now</button>
@@ -372,7 +373,7 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>📥 Inbox</h2>
+            <h2>Inbox</h2>
             <div class="note">What NEXUS did on its own: indexing new files, flashcards from your notes, and the weekly digest. Everything here was made on this PC.</div>
           </div>
           <button class="close-btn" data-close="inboxOverlay">Close</button>
@@ -391,7 +392,7 @@
       <div class="panel">
         <div class="panel-head">
           <div>
-            <h2>🎓 Study</h2>
+            <h2>Study</h2>
             <div class="note" id="studyStats"></div>
           </div>
           <button class="close-btn" data-close="studyOverlay">Close</button>
@@ -406,7 +407,7 @@
       const inputEl = $('question');
       const sendBtn = $('sendBtn');
       const chatListEl = $('chatList');
-      const WELCOME = 'Welcome to NEXUS AI. Ask me about your project, a coding issue, a design decision, or your local documents. Follow-up questions work: NEXUS remembers this chat.';
+      const WELCOME = 'Ask about your documents, or anything else. Follow-up questions work: NEXUS remembers this chat.';
 
       // The server stores every chat; this is just which one is on screen.
       let chatId = null;
@@ -430,7 +431,7 @@
           const parts = [];
           parts.push(s.ollama && s.ollama.length ? 'Local: ' + s.ollama.length + ' model(s)' : 'Local: offline');
           if (s.loaded && s.loaded.length) parts.push('In VRAM: ' + s.loaded.join(', '));
-          $('statusBadge').textContent = 'Auto-selects the best AI · ' + parts.join(' · ');
+          $('statusBadge').textContent = parts.join(' · ');
           if (s.brain) setCounts(s.brain.unread, s.brain.due_cards);
 
           if (applyDefaults && s.defaults) {
@@ -455,16 +456,16 @@
         if (data.council) {
           const c = data.council;
           return [
-            data.local === false ? { cls: 'cloud', text: '🌐 Cloud involved' } : { cls: 'local', text: '💻 This PC' },
-            '🏛️ Council of ' + c.used.length + (c.auto ? ' (convened automatically: hard question)' : ''),
+            data.local === false ? { cls: 'cloud', text: 'Cloud involved' } : { cls: 'local', text: 'This PC' },
+            'Council of ' + c.used.length + (c.auto ? ' (convened automatically: hard question)' : ''),
             c.judged ? 'Judge: ' + c.judge : 'No judge',
             'Task: ' + (data.task || 'unknown'),
             'RAG: ' + (data.needs_rag ? 'on' : 'off')
           ];
         }
         const where = data.local === false
-          ? { cls: 'cloud', text: '🌐 Cloud · ' + (labels[data.provider] || data.provider) }
-          : { cls: 'local', text: '💻 This PC' };
+          ? { cls: 'cloud', text: 'Cloud · ' + (labels[data.provider] || data.provider) }
+          : { cls: 'local', text: 'This PC' };
         const meta = [
           where,
           'Task: ' + (data.task || 'unknown'),
@@ -472,8 +473,8 @@
           'Difficulty: ' + Number(data.complexity || 0).toFixed(2),
           'RAG: ' + (data.needs_rag ? 'on' : 'off')
         ];
-        if (data.router_method) meta.push('🧠 ' + (data.router_method.startsWith('learned') ? data.router_method + ' router' : 'keyword rules'));
-        if (data.history_used) meta.push('🧠 remembers ' + data.history_used + ' earlier message' + (data.history_used === 1 ? '' : 's'));
+        if (data.router_method) meta.push('' + (data.router_method.startsWith('learned') ? data.router_method + ' router' : 'keyword rules'));
+        if (data.history_used) meta.push('remembers ' + data.history_used + ' earlier message' + (data.history_used === 1 ? '' : 's'));
         if (data.why) meta.push(data.why);
         return meta;
       }
@@ -509,9 +510,9 @@
 
       // -- truth check -----------------------------------------------------------
       const TRUTH_WORDS = {
-        supported: '🟢 supported by your files',
-        not_found: '🟡 not in your files',
-        contradicted: '🔴 your files say otherwise'
+        supported: 'supported by your files',
+        not_found: 'not in your files',
+        contradicted: 'your files say otherwise'
       };
 
       function highlighted(text, claims) {
@@ -544,9 +545,9 @@
         const c = report.counts;
         bar.innerHTML =
           '<span class="trust">Trust ' + Math.round((report.trust || 0) * 100) + '%</span>' +
-          '<span>🟢 ' + c.supported + ' supported</span>' +
-          '<span>🟡 ' + c.not_found + ' not in your files</span>' +
-          '<span>🔴 ' + c.contradicted + ' contradicted</span>' +
+          '<span>' + c.supported + ' supported</span>' +
+          '<span>' + c.not_found + ' not in your files</span>' +
+          '<span>' + c.contradicted + ' contradicted</span>' +
           '<span class="muted">· checked by ' + escapeHtml(report.method) +
           (report.approximate ? ' (approximate)' : '') + ' against ' + escapeHtml(report.evidence) +
           ' · click a sentence for its evidence</span>';
@@ -581,7 +582,7 @@
       function offerTruth(row, text, messageId) {
         const btn = document.createElement('button');
         btn.className = 'check-btn';
-        btn.textContent = '🔎 Check against my files';
+        btn.textContent = 'Check against my files';
         btn.addEventListener('click', () => runTruth(row, text, messageId));
         row.appendChild(btn);
       }
@@ -606,7 +607,7 @@
         const box = document.createElement('div');
         box.className = 'rate';
         const up = document.createElement('button'), down = document.createElement('button');
-        up.textContent = '👍'; down.textContent = '👎';
+        up.textContent = 'Good'; down.textContent = 'Bad';
         up.title = 'Good answer'; down.title = 'Bad answer';
         const reasons = document.createElement('div');
         reasons.className = 'reasons';
@@ -633,7 +634,7 @@
 
       // -- council ---------------------------------------------------------------
       function renderCouncil(row, c) {
-        const where = m => (m.local === false ? '🌐 ' : '💻 ') + m.model;
+        const where = m => m.model + (m.local === false ? ' (cloud)' : '');
         const used = c.members.filter(m => c.used.includes(m.model));
         const box = document.createElement('div');
         box.className = 'council';
@@ -642,15 +643,15 @@
           pctAgree + '%<span class="meter"><span style="width:' + pctAgree + '%"></span></span>' +
           ' <span class="note" style="display:inline">(' + escapeHtml(c.agreement_method) + ')</span>') + '</div>';
         if (c.agreements.length) {
-          html += '<h4>✅ They agree on</h4><ul>' + c.agreements.map(a => '<li>' + escapeHtml(a) + '</li>').join('') + '</ul>';
+          html += '<h4>They agree on</h4><ul>' + c.agreements.map(a => '<li>' + escapeHtml(a) + '</li>').join('') + '</ul>';
         }
         if (c.disagreements.length) {
-          html += '<h4>⚠️ They disagree on</h4><ul>' + c.disagreements.map(d => '<li>' + escapeHtml(d.point) +
+          html += '<h4>They disagree on</h4><ul>' + c.disagreements.map(d => '<li>' + escapeHtml(d.point) +
             Object.entries(d.positions).map(([k, v]) => '<div class="pos"><b>' +
               escapeHtml(used[Number(k) - 1] ? where(used[Number(k) - 1]) : 'Answer ' + k) + ':</b> ' + escapeHtml(v) + '</div>').join('') +
             '</li>').join('') + '</ul>';
         } else if (c.judged) {
-          html += '<h4>⚠️ They disagree on</h4><p class="note">Nothing the judge thought worth flagging.</p>';
+          html += '<h4>They disagree on</h4><p class="note">Nothing the judge thought worth flagging.</p>';
         }
         html += '<details><summary>Show the ' + c.members.length + ' individual answers</summary>' +
           c.members.map(m => '<div class="member"><b>' + escapeHtml(where(m)) + '</b>' +
@@ -662,7 +663,7 @@
 
       function councilSend(question, att) {
         appendMessage('user', question, null, att && att.kind === 'image' ? { imageUrl: att.url } : null);
-        const waiting = appendMessage('assistant', '🏛️ The council is answering… (several models, then a judge)');
+        const waiting = appendMessage('assistant', 'The council is answering… (several models, then a judge)');
         const body = {
           question, chat_id: chatId, cloud_mode: $('cloudMode').value,
           allow_docs: $('allowDocs').checked, allow_paid: $('allowPaid').checked
@@ -676,13 +677,13 @@
             waiting.remove();
             showAnswer(data);
           })
-          .catch(err => { waiting.querySelector('.text').textContent = '🏛️ Council: ' + err.message; });
+          .catch(err => { waiting.querySelector('.text').textContent = 'Council: ' + err.message; });
       }
 
       function showAnswer(data) {
         const answerText = data.answer || 'No answer returned.';
         const row = appendMessage('assistant', answerText, metaBadges(data),
-                                  data.info ? { note: 'ℹ️ ' + data.info } : null);
+                                  data.info ? { note: data.info } : null);
         if (data.council) renderCouncil(row, data.council);
         attachTruth(row, answerText, data, data.message_id);
         if (data.model && data.model !== 'pc-toolkit') addRating(row, data.message_id);
@@ -694,7 +695,7 @@
         appendMessage('user', question, null, att && att.kind === 'image' ? { imageUrl: att.url } : null);
         const battle = document.createElement('div');
         battle.className = 'battle';
-        battle.innerHTML = '<div class="battle-title">⚔️ Arena — two models are answering…</div>';
+        battle.innerHTML = '<div class="battle-title">Arena: two models are answering…</div>';
         messagesEl.appendChild(battle);
         messagesEl.scrollTop = messagesEl.scrollHeight;
         const body = {
@@ -709,12 +710,12 @@
             if (!res.ok) throw new Error(data.error || 'Arena failed');
             renderBattle(battle, data);
           })
-          .catch(err => { battle.innerHTML = '<div class="battle-title">⚔️ Arena</div>' + escapeHtml(err.message); });
+          .catch(err => { battle.innerHTML = '<div class="battle-title">Arena</div>' + escapeHtml(err.message); });
       }
 
       function renderBattle(el, data) {
         el.innerHTML =
-          '<div class="battle-title">⚔️ Arena — which answer is better? (names hidden until you vote)</div>' +
+          '<div class="battle-title">Arena: which answer is better? (names hidden until you vote)</div>' +
           (data.note ? '<div class="note">' + escapeHtml(data.note) + '</div>' : '') +
           '<div class="battle-grid">' +
           ['a', 'b'].map(k => '<div class="side" data-side="' + k + '"><div class="side-head">Answer ' + k.toUpperCase() +
@@ -732,9 +733,9 @@
               if (v.error) throw new Error(v.error);
               for (const k of ['a', 'b']) {
                 const side = el.querySelector('.side[data-side="' + k + '"]');
-                const where = v[k].provider === 'ollama' ? '💻' : '🌐';
+                const where = v[k].provider === 'ollama' ? '' : ' (cloud)';
                 side.querySelector('.side-head').textContent =
-                  'Answer ' + k.toUpperCase() + ' · ' + where + ' ' + v[k].model + (v.winner === k ? ' 🏆' : '');
+                  'Answer ' + k.toUpperCase() + ': ' + v[k].model + where + (v.winner === k ? ', your pick' : '');
                 side.classList.toggle('won', v.winner === k);
               }
               const words = { a: 'You picked A.', b: 'You picked B.', tie: 'You called it a tie.', both_bad: 'You marked both as bad.' };
@@ -751,19 +752,19 @@
         const task = $('lbTask').value;
         fetch('/api/leaderboard' + (task ? '?task=' + encodeURIComponent(task) : '')).then(r => r.json()).then(d => {
           const s = d.summary;
-          $('lbSummary').textContent = s.battles + ' Arena votes · ' + s.ratings + ' 👍/👎 ratings · ' +
+          $('lbSummary').textContent = s.battles + ' Arena votes · ' + s.ratings + ' ratings · ' +
             s.signals + ' corrections collected. Elo starts at 1000; beating a stronger model gains more. ' +
             'A rating marked "settling" has fewer than 5 decided votes and can still move a lot.';
           if (!d.rows.length) {
             $('lbTable').innerHTML = '<p class="note">No votes yet' + (task ? ' for ' + escapeHtml(task) : '') +
-              '. Switch on ⚔️ Arena and compare a few answers.</p>';
+              '. Switch on Arena and compare a few answers.</p>';
             return;
           }
           $('lbTable').innerHTML = '<table><thead><tr><th>#</th><th>Model</th><th class="num">Elo</th>' +
             '<th class="num">Won</th><th class="num">Lost</th><th class="num">Tied</th><th class="num">Both bad</th>' +
-            '<th class="num">👍 approval</th></tr></thead><tbody>' +
-            d.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + (r.provider === 'ollama' ? '💻 ' : '🌐 ') +
-              escapeHtml(r.model) + '</td><td class="num"><b>' + r.elo.toFixed(0) + '</b>' +
+            '<th class="num">Approval</th></tr></thead><tbody>' +
+            d.rows.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' +
+              escapeHtml(r.model) + (r.provider === 'ollama' ? '' : ' (cloud)') + '</td><td class="num"><b>' + r.elo.toFixed(0) + '</b>' +
               (r.settled ? '' : '<div class="note">settling</div>') + '</td><td class="num">' + r.wins +
               '</td><td class="num">' + r.losses + '</td><td class="num">' + r.ties + '</td><td class="num">' + r.both_bad +
               '</td><td class="num">' + (r.approval === null ? '—' : Math.round(r.approval * 100) + '% of ' +
@@ -845,13 +846,12 @@
         return out.join('');
       }
 
-      const KIND_ICON = { indexed: '📚', digest: '🗞️', cards: '🃏', error: '⚠️' };
 
       function loadInbox() {
         return fetch('/api/inbox').then(r => r.json()).then(d => {
           $('inboxList').innerHTML = d.items.length ? d.items.map(it =>
             '<div class="inbox-item' + (it.read_at ? '' : ' unread') + '"><div class="inbox-title">' +
-            (KIND_ICON[it.kind] || '•') + ' ' + escapeHtml(it.title) +
+            escapeHtml(it.title) +
             ' <span class="note" style="display:inline">· ' + new Date(it.created_at * 1000).toLocaleString() + '</span></div>' +
             '<div class="inbox-body">' + miniMarkdown(it.body) + '</div></div>').join('')
             : '<p class="note">Nothing yet. Add or edit a file in documents/ and NEXUS will notice within a minute.</p>';
@@ -887,7 +887,7 @@
       function showCard() {
         const c = studyQueue[0];
         if (!c) {
-          $('studyCard').innerHTML = '<div class="card"><div class="q">Nothing due. 🎉</div>' +
+          $('studyCard').innerHTML = '<div class="card"><div class="q">Nothing due.</div>' +
             '<div class="note">New notes in documents/ become flashcards automatically, or use “Flashcards from all my notes” in the Inbox.</div></div>';
           return;
         }
@@ -939,8 +939,8 @@
 
       function userNote(meta) {
         if (!meta) return null;
-        if (meta.voice) return { note: '🎤 from a voice recording' };
-        if (meta.images) return { note: '📎 ' + meta.images + ' image' + (meta.images === 1 ? '' : 's') + ' attached' };
+        if (meta.voice) return { note: 'from a voice recording' };
+        if (meta.images) return { note: meta.images + ' image' + (meta.images === 1 ? '' : 's') + ' attached' };
         return null;
       }
 
@@ -952,7 +952,7 @@
             if (m.role === 'user') appendMessage('user', m.content, null, userNote(m.meta));
             else {
               const row = appendMessage(m.role, m.content, m.meta ? metaBadges(m.meta) : null,
-                                        m.meta && m.meta.info ? { note: 'ℹ️ ' + m.meta.info } : null);
+                                        m.meta && m.meta.info ? { note: m.meta.info } : null);
               if (m.meta && m.meta.council) renderCouncil(row, m.meta.council);
               if (m.meta) {
                 if (m.meta.truth) renderTruth(row, m.content, m.meta.truth);
@@ -977,7 +977,7 @@
       function setAttachment(a) {
         attachment = a;
         $('attachChip').style.display = a ? 'inline-flex' : 'none';
-        $('attachName').textContent = a ? (a.kind === 'image' ? '🖼️ ' : '🎤 ') + a.name : '';
+        $('attachName').textContent = a ? a.name : '';
       }
       $('attachBtn').addEventListener('click', () => $('fileInput').click());
       $('attachClear').addEventListener('click', () => { setAttachment(null); $('fileInput').value = ''; });
@@ -1044,7 +1044,7 @@
         }
         let userRow = null;
         if (att && att.kind === 'audio') {
-          userRow = appendMessage('user', question || '🎤 transcribing…', null, { note: '🎤 ' + att.name });
+          userRow = appendMessage('user', question || 'Transcribing…', null, { note: att.name });
         } else {
           userRow = appendMessage('user', question, null, att ? { imageUrl: att.url } : null);
         }

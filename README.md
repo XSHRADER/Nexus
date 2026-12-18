@@ -201,7 +201,7 @@ model name is skipped. With no internet at all, local models answer as before.
 Every cloud answer carries a badge naming the provider; local answers say
 *this PC*.
 
-**Images and voice.** Attach an image with 📎 (browser UI) or the clip in the
+**Images and voice.** Attach an image with **Attach** (browser UI) or the clip in the
 chat box (Streamlit); only models that can read images are considered.
 Attach or record audio and it is transcribed first: by Groq's Whisper when
 cloud is on, or by `faster-whisper` on this PC when it is installed.
@@ -230,9 +230,9 @@ documents:
 
 | colour | means |
 |---|---|
-| 🟢 supported | a passage in your files says the same thing |
-| 🟡 not in your files | nothing in your files says it either way — the claim rests on the model's own knowledge |
-| 🔴 contradicted | a passage in your files says something different |
+| supported (green) | a passage in your files says the same thing |
+| not in your files (orange) | nothing in your files says it either way — the claim rests on the model's own knowledge |
+| contradicted (red) | a passage in your files says something different |
 
 The answer gets a **trust score** (the share of checked sentences that are
 supported), and clicking a sentence shows the passage behind its colour.
@@ -262,7 +262,7 @@ The NLI model catches 18 of 20 contradictions where keyword matching catches
 Chroma, "requires a GPU") rather than a number. Its errors lean cautious: 5 of
 20 true statements came back *not found* (it hesitates when the supporting
 line sits inside a long passage), and 3 of 20 unknowable claims were called
-contradicted. A 🔴 is still worth reading as "go and look", not as a verdict.
+contradicted. A "contradicted" is still worth reading as "go and look", not as a verdict.
 *Given passage* hands the checker the exact passage each claim was written
 against; *end to end* makes it find its own evidence in `documents/`, as it
 does inside NEXUS. Thresholds and the model are set under `[truth]` in
@@ -276,7 +276,7 @@ NEXUS keeps track of which models actually work **for you**. Everything is
 stored in `data/nexus.db` on this PC, and it is the training data for the learned
 router.
 
-- **👍 / 👎** under every answer. After a 👎 you can say why: *wrong*, *too
+- **Good / bad ratings** under every answer. After a bad one you can say why: *wrong*, *too
   slow*, *too long*, *off-topic*. Changing your mind overwrites the rating.
 - **Arena** (Answer settings → *Answer with* → Arena; a toggle in the browser UI). Each question is
   answered by two models with their names hidden. Pick *A*, *B*, *Tie* or
@@ -287,13 +287,13 @@ router.
   round) whenever cloud is on — Arena then answers "is cloud worth it for
   me?". Every privacy and cost rule still applies.
 - **Corrections count too.** Asking another model to answer again is
-  recorded as a quiet 👎 for the first one; overriding the task NEXUS guessed,
+  recorded as a quiet bad rating for the first one; overriding the task NEXUS guessed,
   or forcing documents on or off when it guessed the opposite, is recorded as
   a correction.
 - **Leaderboard** (its own page; a button in the browser UI): an Elo rating per
   model, overall or per task, from your Arena votes — everyone starts at
   1000, beating a stronger model gains more, a tie is half a win and *both
-  bad* moves neither — next to each model's 👍 approval. Ratings with fewer
+  bad* moves neither — next to each model's approval. Ratings with fewer
   than 5 decided votes are marked *settling*: Elo needs a few games before a
   3–0 start means anything.
 
@@ -480,7 +480,7 @@ only**, whatever the cloud switch says.
   back to box 1 and it returns in 10 minutes (the Leitner system).
 - **Weekly digest.** Once a week it writes a short report: files added and
   changed, a one-line local summary of each, what you asked (count, task
-  mix, recurring topics), your 👍/👎 and Arena votes, and your study progress.
+  mix, recurring topics), your ratings and Arena votes, and your study progress.
   If no local model is running, the digest is still written without the
   summaries.
 - **Inbox.** Everything the brain did lands on the *Inbox & study* page, with an unread count:
@@ -737,7 +737,6 @@ chat, and history comes from the database, not from the page. Other routes:
 | `eval/` | held-out test sets: retrieval, routing, truth check |
 | `tests/`, `demos/` | the test suite, and stand-ins for Ollama and the cloud providers that it runs against |
 | `documents/` | the files NEXUS answers from |
-| `docs/` | the progress log and design notes |
 
 `python run.py --test` runs the tests (no Ollama, network or API keys needed).
 

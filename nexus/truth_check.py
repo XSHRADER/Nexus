@@ -58,7 +58,12 @@ _SKIP_START = re.compile(
     r"let me know|i hope|feel free|in summary|to summari[sz]e|thanks|thank you)\b",
     re.I,
 )
-_MARKDOWN = re.compile(r"(\*\*|__|`|\*|_)")
+# Underscores only at the edge of a word, so vector_store keeps its name.
+_MARKDOWN = re.compile(r"\*+|`|(?<!\w)_+|_+(?!\w)")
+# "According to [1] notes.md, ..." and "... [1]" say where a claim came from.
+# No document contains that wording, so the model would mark true claims wrong.
+_ATTRIBUTION = re.compile(r"^according to \[\d+\][^,]{0,80},\s*", re.I)
+_CITATION = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
 @dataclass
@@ -73,7 +78,8 @@ class Claim:
 
 
 def _clean(sentence: str) -> str:
-    return re.sub(r"\s+", " ", _MARKDOWN.sub("", sentence)).strip()
+    text = re.sub(r"\s+", " ", _MARKDOWN.sub("", sentence)).strip()
+    return _CITATION.sub("", _ATTRIBUTION.sub("", text)).strip()
 
 
 def _checkable(sentence: str) -> bool:

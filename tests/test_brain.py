@@ -193,7 +193,7 @@ class DigestTests(BrainTestCase):
         body = item["body"]
         self.assertIn("New: documents/stack.md".replace("documents/", ""), body.replace("documents/", ""))
         self.assertIn("1 question(s)", body)
-        self.assertIn("1 👍", body)
+        self.assertIn("1 good", body)
         self.assertIn("stack.md: The project uses Chroma", body)  # local model summary
         self.assertIn("summarised on this PC by llama3.1:8b", body)
         self.assertIn("flashcard(s)", body)

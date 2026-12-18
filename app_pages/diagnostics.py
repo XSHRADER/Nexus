@@ -19,7 +19,7 @@ def tail_lines(path, n: int) -> list[str]:
 
 with st.container(horizontal=True, vertical_alignment="center"):
     st.markdown("#### Diagnostics", width="stretch")
-    if st.button("Refresh", icon=":material/refresh:", key="refresh_diag"):
+    if st.button("Refresh", key="refresh_diag"):
         ui.availability.clear()
 
 avail = ui.availability()
@@ -35,7 +35,7 @@ with st.container(horizontal=True):
 
 if not installed:
     st.warning(f"Ollama isn't answering at `{config.OLLAMA_URL}`. Start it with `ollama serve`, "
-               "or set `NEXUS_OLLAMA_URL` if it runs elsewhere.", icon=":material/power_off:")
+               "or set `NEXUS_OLLAMA_URL` if it runs elsewhere.")
 
 # -- cloud --------------------------------------------------------------------
 st.markdown("##### Cloud providers")
@@ -59,21 +59,20 @@ if cloud_status:
         ],
         hide_index=True,
     )
-if st.button("Check model names with each provider", icon=":material/rule:", key="verify_cloud"):
+if st.button("Check model names with each provider", key="verify_cloud"):
     with st.spinner("Asking providers which models they serve…"):
         report = cloud.verify_models()
     if not report:
-        st.info("No provider keys are set, so there is nothing to check.", icon=":material/key_off:")
+        st.info("No provider keys are set, so there is nothing to check.")
     for prov, r in report.items():
         label = cloud.PROVIDERS[prov]["label"]
         if r["error"]:
-            st.error(f"{label}: {r['error']}", icon=":material/error:")
+            st.error(f"{label}: {r['error']}")
         elif r["missing"]:
             st.warning(f"{label}: not served any more → {', '.join(r['missing'])}. "
-                       "Update `cloud_models.toml` or `nexus.toml`.", icon=":material/warning:")
+                       "Update `cloud_models.toml` or `nexus.toml`.")
         else:
-            st.success(f"{label}: all {len(r['ok'])} configured model(s) found.",
-                       icon=":material/check_circle:")
+            st.success(f"{label}: all {len(r['ok'])} configured model(s) found.")
 
 # -- performance --------------------------------------------------------------
 st.markdown("##### Models")
@@ -130,7 +129,7 @@ else:
 
 # -- models ------------------------------------------------------------------
 discovered = providers.discover(installed)
-with st.expander(f"Models outside the catalogue ({len(discovered)})", icon=":material/travel_explore:"):
+with st.expander(f"Models outside the catalogue ({len(discovered)})"):
     if discovered:
         st.caption("Profiled from name, size and reported capabilities, then scaled to 90% so a "
                    "hand-tuned entry wins ties.")
@@ -145,7 +144,7 @@ with st.expander(f"Models outside the catalogue ({len(discovered)})", icon=":mat
     else:
         st.caption("Every installed model is in the catalogue.")
 
-with st.expander("Configuration", icon=":material/settings:"):
+with st.expander("Configuration"):
     st.json({
         "ollama_url": config.OLLAMA_URL,
         "context_window": config.NUM_CTX,

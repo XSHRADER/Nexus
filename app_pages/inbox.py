@@ -7,8 +7,7 @@ import streamlit as st
 from nexus import config, ui
 
 ss = st.session_state
-ICONS = {"indexed": ":material/library_books:", "digest": ":material/newspaper:",
-         "cards": ":material/style:", "error": ":material/warning:"}
+
 
 the_brain = ui.background_brain()
 unread = the_brain.unread()
@@ -21,7 +20,7 @@ def run(label: str, action) -> None:
         with st.spinner(label):
             action()
     except Exception as exc:
-        st.error(f"That didn't work: {exc}", icon=":material/error:")
+        st.error(f"That didn't work: {exc}")
         return
     st.rerun()
 
@@ -33,25 +32,25 @@ st.caption("What NEXUS did on its own: indexing new files, flashcards from your 
            f"weekly digest. Everything here was made on this PC. Right now: {watching}.")
 
 with st.container(horizontal=True, gap="small"):
-    if st.button("Check for changes now", icon=":material/sync:", key="brain_tick"):
+    if st.button("Check for changes now", key="brain_tick"):
         run("Looking for new and changed files…", the_brain.tick)
-    if st.button("Write the digest now", icon=":material/newspaper:", key="brain_digest"):
+    if st.button("Write the digest now", key="brain_digest"):
         run("Writing the digest…", the_brain.make_digest)
-    if st.button("Flashcards from all my notes", icon=":material/style:", key="brain_cards"):
+    if st.button("Flashcards from all my notes", key="brain_cards"):
         run("Writing and checking flashcards…", the_brain.study_all)
-    if st.button("Mark all read", icon=":material/done_all:", key="brain_read", disabled=not unread):
+    if st.button("Mark all read", key="brain_read", disabled=not unread):
         the_brain.mark_read()
         st.rerun()
 
 items = the_brain.inbox()
 if not items:
     st.info("Nothing yet. Add or edit a file in your documents folder and NEXUS will notice "
-            "within a minute.", icon=":material/inbox:")
+            "within a minute.")
 for item in items:
     with st.container(border=True):
         when = datetime.fromtimestamp(item["created_at"]).strftime("%d %b %H:%M")
         new = ":blue-badge[new] " if not item["read_at"] else ""
-        st.markdown(f"{new}{ICONS.get(item['kind'], ':material/circle:')} **{item['title']}** "
+        st.markdown(f"{new}**{item['title']}** "
                     f":gray[· {when}]")
         if item["body"]:
             st.markdown(item["body"])
@@ -69,7 +68,7 @@ st.caption("Know a card and it comes back later (after 1, 3, 7, then 14 days); m
 
 due = the_brain.due_cards(limit=1)
 if not due:
-    st.success("Nothing due. New notes become flashcards automatically.", icon=":material/check_circle:")
+    st.success("Nothing due. New notes become flashcards automatically.")
 else:
     card = due[0]
     with st.container(border=True):

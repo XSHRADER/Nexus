@@ -1,4 +1,3 @@
-import re
 import sys
 import unittest
 from pathlib import Path
@@ -24,12 +23,6 @@ class VersionTests(unittest.TestCase):
 
     def test_current_version_has_release_notes(self):
         self.assertTrue(release_notes.notes(nexus.__version__).strip())
-
-    def test_every_changelog_version_is_in_the_roadmap_as_released(self):
-        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        roadmap = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
-        for version in re.findall(r"^## \[([^\]]+)\]", changelog, re.M):
-            self.assertRegex(roadmap, rf"\| \*\*{re.escape(version)}\*\* \| Released \|", version)
 
 
 if __name__ == "__main__":

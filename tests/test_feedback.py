@@ -1,4 +1,4 @@
-"""Feedback, Arena and the leaderboard (Phase 3).
+"""Feedback, Arena and the leaderboard.
 
 Runs against demos/mock_ollama.py in-process, including real HTTP calls to
 the server's endpoints, so no models or network are needed.

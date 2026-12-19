@@ -1,20 +1,20 @@
 # NEXUS user guide
 
-Everything here runs on CPU except the final generation step (which uses Ollama and your RTX 4060, exactly as it already does today).
+Everything here runs on CPU except the final generation step (which uses Ollama and the GPU).
 
 ## Starting
 
 On Windows, double-click start.bat. From a terminal, run python run.py. The launcher creates the environment on first run, starts Ollama if it is not running, indexes anything new in the documents folder, and opens the interface. Run python run.py --check to test the whole path and exit.
 
-First run will also download the small all-MiniLM-L6-v2 embedding model (~80MB) — one-time download, then it's cached locally.
+First run will also download the small all-MiniLM-L6-v2 embedding model (~80MB), once, and keep it on disk.
 
 ## Adding documents
 
 Put TXT, Markdown, PDF or DOCX files into the documents folder, or drop them onto the Documents page.
 
-Check that a vector_store/ folder was created — this is your local, persistent index. It survives restarts; you don't need to rebuild it unless documents change.
+Check that a vector_store/ folder was created. It is the local, persistent index. It survives restarts; you don't need to rebuild it unless documents change.
 
-Add or edit a document later? Just re-run python -m nexus.ingest. It hashes files and only re-embeds what changed — so this stays fast even with a growing document set.
+Add or edit a document later? Just re-run python -m nexus.ingest. It hashes files and only re-embeds what changed, so it stays fast as the folder grows.
 
 Scanned/image-only PDFs won't have selectable text and will need OCR first (a separate step, not covered by this base pipeline).
 

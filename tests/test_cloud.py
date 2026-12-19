@@ -1,4 +1,4 @@
-"""Cloud providers (Phase 1).
+"""Cloud providers.
 
 End to end against two in-process fakes -- demos/mock_ollama.py for local
 models and demos/mock_cloud.py for every cloud provider -- so routing,

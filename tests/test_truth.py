@@ -1,4 +1,4 @@
-"""Truth check (Phase 2).
+"""Truth check.
 
 The splitting, evidence and labelling logic is tested with a scripted
 scorer, so it runs anywhere. The NLI model itself is measured against

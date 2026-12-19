@@ -1,4 +1,4 @@
-"""Model council (Phase 5).
+"""Model council.
 
 Runs against the in-process mock Ollama and mock cloud (whose mock judge
 returns the JSON verdict a real judge would), including real HTTP calls to

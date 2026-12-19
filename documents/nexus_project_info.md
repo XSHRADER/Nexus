@@ -28,4 +28,4 @@ A background watcher notices new and changed files in the documents folder, inde
 
 ## Versions
 
-The project uses version numbers of the form MAJOR.MINOR.PATCH. Released versions are listed in CHANGELOG.md and planned ones in ROADMAP.md. Running python -m nexus --version prints the version in use.
+The project uses version numbers of the form MAJOR.MINOR.PATCH. Released versions are listed in CHANGELOG.md. Running python -m nexus --version prints the version in use.

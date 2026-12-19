@@ -1,4 +1,4 @@
-"""The learned router (Phase 4).
+"""The learned router.
 
 Trains real models on the seed data (hashed features, so it is fast and the
 same everywhere) in a temporary models/ folder, and checks the gate, the

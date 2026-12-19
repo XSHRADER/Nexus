@@ -1,7 +1,7 @@
 """
 feedback.py
 What you tell NEXUS about its answers, kept as training data for the
-learning router (Phase 4).
+learning router.
 
 Three kinds of signal, from most to least explicit:
 

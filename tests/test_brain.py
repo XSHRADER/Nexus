@@ -1,4 +1,4 @@
-"""Background brain (Phase 6).
+"""Background brain.
 
 Uses a temporary documents folder, the mock Ollama's flashcard and digest
 writers as the "local model", and the keyword truth checker, so it is

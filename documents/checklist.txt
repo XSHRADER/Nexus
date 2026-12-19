@@ -1,76 +1,37 @@
-NEXUS AI PROJECT CHECKLIST
+NEXUS SETUP CHECKLIST
 
-COMPLETED
-[x] Inspected the RAG module files and README.
-[x] Confirmed Python 3.13.1 is available.
-[x] Created the isolated nexus-env virtual environment.
-[x] Installed the project dependencies in nexus-env.
-[x] Updated incompatible dependency versions for Python 3.13.
-[x] Confirmed project paths work from any current directory.
-[x] Added unique handling for nested document paths, metadata, and chunk IDs.
-[x] Created the documents and vector_store runtime directories.
-[x] Confirmed supported document types: TXT, MD, PDF, and DOCX.
-[x] Fixed placeholder files such as .gitkeep being ignored.
-[x] Validated Python modules with bytecode compilation.
-[x] Confirmed all dependencies import successfully.
-[x] Downloaded the all-MiniLM-L6-v2 embedding model.
-[x] Confirmed empty-folder ingestion exits successfully.
-[x] Installed Ollama 0.33.1.
-[x] Downloaded the llama3.1:8b Ollama model.
-[x] Confirmed the NEXUS RAG pipeline can call Ollama.
-[x] Added Ollama/model preflight validation before the interactive pipeline starts.
-[x] Ran an end-to-end smoke test successfully.
-[x] Started an interactive question session.
-[x] Ran the document ingestion command successfully.
-[x] Ran the pipeline again after Ollama model installation.
-[x] Added a starter NEXUS project information document.
-[x] Indexed the starter document into Chroma.
-[x] Built a local NEXUS router with general/coding/reasoning task classification.
-[x] Added a browser UI for the application and started the local server.
-[x] Verified the UI loads at http://127.0.0.1:8000.
+Environment
+- Python 3.13.1
+- Isolated virtual environment in nexus-env, with the packages from requirements.txt
+- Dependency versions updated for Python 3.13
 
-LATER MILESTONES
-[x] Closed a security hole in the local server and added saved chats (version 0.2.0).
-[x] Moved the code into the nexus package and rebuilt the interface as pages (version 0.3.0).
-[x] Trained the router on labelled examples and started labelling versions (version 0.4.0).
-[x] Merged cloud models, the truth check, Arena, the learned router, the council and the background watcher (version 0.5.0).
+Models
+- Ollama 0.33.1 installed
+- llama3.1:8b pulled
+- all-MiniLM-L6-v2 embedding model downloaded on the first run
 
-CURRENT BLOCKER
-[ ] None. The launcher starts Ollama on localhost:11434 when it is not running.
+Documents
+- Supported types: TXT, MD, PDF and DOCX
+- Placeholder files such as .gitkeep are skipped
+- An empty documents folder does not cause an error
 
-FILE STATUS
-[x] README.md - setup and usage instructions reviewed.
-[x] requirements.txt - Python dependencies installed in nexus-env.
-[x] nexus/loaders.py - TXT, MD, PDF, and DOCX loading and chunking available.
-[x] nexus/ingest.py - document hashing, embedding, and Chroma indexing available.
-[x] nexus/retrieve.py - hybrid vector and BM25 retrieval available.
-[x] nexus/engine.py - routing, retrieval and generation behind one entry point.
-[x] nexus/router.py - local task router with RAG decision logic available.
-[x] app.py and app_pages/ - Streamlit UI, one file per page.
-[x] nexus/server.py - lightweight local browser UI server created.
-[x] local_ai_models.txt - downloaded local models mapped to NEXUS tasks.
-[x] docs/ACTION_LOG.md - setup actions recorded.
-[x] checklist.txt - project completion status recorded.
-[x] documents/nexus_project_info.md - starter knowledge document indexed.
-[x] vector_store/ - persistent Chroma index created.
-[x] nexus-env/ - isolated Python environment created and configured.
-[x] nexus/static/index.html - browser interface created.
+Checks
+- Preflight check for Ollama and the model before the app starts
+- One question answered from end to end
+- Browser page loads at http://127.0.0.1:8000
 
-NEXT USER ACTIONS
-[ ] Start the Ollama service in a terminal: ollama serve
-[ ] Confirm the model is installed: ollama list
-[ ] Pull the generation model if needed: ollama pull llama3.1:8b
-[ ] Refresh the browser UI and test a query.
+Releases
+- 0.2.0: local server security fix, saved chats
+- 0.3.0: code moved into the nexus package, interface split into pages
+- 0.4.0: router trained on labelled examples
+- 0.5.0: cloud models, truth check, Arena, learned router, council, folder watcher
 
-PROJECT LOCATION
-C:\Users\vashu\OneDrive\Documents\GitHub\Nexus
+Current blocker
+None. The launcher starts Ollama on localhost:11434 when it is not running.
 
-USEFUL COMMANDS
-cd "C:\Users\vashu\OneDrive\Documents\GitHub\Nexus"
+Commands
 python run.py
 python run.py --check
 python -m nexus.ingest
 python -m nexus
-ollama serve
 ollama list
-ollama pull llama3.1:8b

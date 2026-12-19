@@ -1,8 +1,22 @@
 # Changelog
 
-Every released version of NEXUS, newest first. Planned versions are in
-[ROADMAP.md](ROADMAP.md). Each heading below is a git tag (`v0.4.0`) and a
-GitHub release.
+Newest first. Each version is a git tag and a GitHub release.
+
+## [1.6.0] - 2026-12-19
+
+### Added
+- 95% intervals for the SciFact results. Fusion and the full pipeline are real
+  gains over vector search alone; the cross-encoder's own step is within noise.
+
+### Changed
+- Both interfaces use one plain light theme.
+- Shorter README. The roadmap and old working notes are removed, and the demo
+  documents are rewritten.
+
+### Fixed
+- The truth check compared "According to [1] notes.md, ..." with your files
+  word for word, so correct sentences with a citation looked unsupported.
+- torch is pinned to 2.15.0. The truth-check model does not load with 2.16.0.
 
 ## [1.5.0] - 2026-11-08
 
